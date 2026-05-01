@@ -1,4 +1,4 @@
-# spotify-classifier
+# spotify-monthly-playlist
 
 GitHub Action + Python script that, on the first day of each month, creates a Spotify playlist with songs you liked during the previous calendar month.
 
