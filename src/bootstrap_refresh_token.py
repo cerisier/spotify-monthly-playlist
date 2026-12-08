@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import os
+import secrets
 
+from spotipy.cache_handler import MemoryCacheHandler
 from spotipy.oauth2 import SpotifyOAuth
 
-SCOPE = "user-library-read playlist-modify-private playlist-modify-public"
+from src.monthly_playlist import SCOPE
 
 
 def required_env(name: str) -> str:
@@ -20,11 +22,12 @@ def main() -> int:
         client_secret=required_env("SPOTIFY_CLIENT_SECRET"),
         redirect_uri=os.getenv("SPOTIFY_REDIRECT_URI", "http://127.0.0.1:8080/callback"),
         scope=SCOPE,
-        cache_path=None,
+        cache_handler=MemoryCacheHandler(),
+        state=secrets.token_urlsafe(32),
         open_browser=True,
     )
 
-    token_info = auth.get_access_token(as_dict=True)
+    token_info = auth.get_access_token(as_dict=True, check_cache=False)
     refresh_token = token_info.get("refresh_token")
     if not refresh_token:
         raise RuntimeError("No refresh token returned by Spotify.")

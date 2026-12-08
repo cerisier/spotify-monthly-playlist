@@ -1,16 +1,38 @@
 name: Monthly Liked Songs Playlist
 
+run-name: Monthly Liked Songs — ${{ inputs.month || 'previous month' }}
+
 on:
   schedule:
     - cron: "5 0 1 * *"
   workflow_dispatch:
+    inputs:
+      month:
+        description: Completed UTC month (YYYY-MM). Leave blank for the previous month.
+        type: string
+        required: false
+
+concurrency:
+  group: monthly-liked-songs
+  queue: max
 
 jobs:
+  keep-schedule-active:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the monthly schedule active during repository inactivity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable monthly-liked-to-playlist.yml --repo "$GITHUB_REPOSITORY"
+
   build-playlist:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
+      PLAYLIST_MONTH: ${{ inputs.month }}
       SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
       SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
       SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
